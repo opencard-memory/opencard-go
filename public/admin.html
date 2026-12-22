@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>관리자 콘솔 · OpenCard Go</title>
+<meta name="description" content="OpenCard Go (go.opencard.uk) 관리자 콘솔 — 공식 단축 링크, 전체 링크 통계, 차단 도메인 관리.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060a13">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/" aria-label="OpenCard Go">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.63"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.55-1.55"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>OpenCard Go</strong>
+        <span class="brand-sub" data-i18n="adminSub">관리자 콘솔</span>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a class="topnav-link" href="/" data-i18n="navService">서비스로 돌아가기</a>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="admin-wrap">
+  <section id="loginPanel" class="login-panel">
+    <div class="card">
+      <h1 data-i18n="loginTitle">관리자 로그인</h1>
+      <p data-i18n="loginDesc">GO_ADMIN_TOKEN(볼트에 저장된 관리자 토큰)을 입력하세요. 토큰은 이 탭의 sessionStorage에만 보관됩니다.</p>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="adminToken" data-i18n="tokenLabel">관리자 토큰</label>
+          <input type="password" id="adminToken" autocomplete="off" placeholder="GO_ADMIN_TOKEN">
+        </div>
+        <div class="admin-row">
+          <button type="submit" class="btn primary" data-i18n="loginBtn">로그인</button>
+          <button type="button" class="btn" id="logoutAdminBtn" data-i18n="logoutBtn">로그아웃</button>
+        </div>
+        <p class="admin-msg" id="loginMsg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="dashPanel" class="hidden">
+    <div class="section-head" style="margin-top:0">
+      <h1 style="margin:0;font-size:21px;font-weight:800;letter-spacing:-.03em" data-i18n="dashTitle">관리자 콘솔</h1>
+      <div class="admin-row" style="margin-top:0">
+        <button type="button" class="btn sm" id="refreshBtn" data-i18n="refreshBtn">새로고침</button>
+        <button type="button" class="btn sm danger" id="logoutDashBtn" data-i18n="logoutBtn">로그아웃</button>
+      </div>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat"><span class="stat-label" data-i18n="stLinks">전체 링크</span><strong id="adTotal">—</strong></div>
+      <div class="stat"><span class="stat-label" data-i18n="stClicks">누적 클릭</span><strong id="adClicks">—</strong></div>
+      <div class="stat"><span class="stat-label" data-i18n="stOfficial">공식 링크</span><strong id="adOfficial">—</strong></div>
+      <div class="stat"><span class="stat-label" data-i18n="stBlocked">차단 도메인</span><strong id="adBlocked">—</strong></div>
+    </div>
+    <p class="admin-msg" id="adminMsg" role="status" aria-live="polite"></p>
+
+    <div class="admin-panel">
+      <h2 data-i18n="officialTitle">공식 단축 링크 관리</h2>
+      <div class="card">
+        <form id="officialForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="offCode" data-i18n="fCode">슬러그 (go.opencard.uk/…)</label>
+            <input type="text" id="offCode" maxlength="32" placeholder="cloud" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="offUrl" data-i18n="fUrl">연결할 URL</label>
+            <input type="text" id="offUrl" placeholder="https://cloud.opencard.uk" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="offTitle" data-i18n="fTitle">제목 (KO)</label>
+            <input type="text" id="offTitle" maxlength="80" placeholder="OpenCard Cloud">
+          </div>
+          <div class="field">
+            <label for="offTitleEn" data-i18n="fTitleEn">제목 (EN)</label>
+            <input type="text" id="offTitleEn" maxlength="80" placeholder="OpenCard Cloud">
+          </div>
+          <div class="field">
+            <label for="offDesc" data-i18n="fDesc">설명 (KO, 선택)</label>
+            <input type="text" id="offDesc" maxlength="200" placeholder="무료 Alpine 컨테이너 클라우드 콘솔">
+          </div>
+          <div class="field">
+            <label for="offDescEn" data-i18n="fDescEn">설명 (EN, 선택)</label>
+            <input type="text" id="offDescEn" maxlength="200" placeholder="Free Alpine container cloud console">
+          </div>
+          <div class="field">
+            <label for="offType" data-i18n="fType">리다이렉트</label>
+            <select id="offType"><option value="302">302</option><option value="301">301</option></select>
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;gap:8px">
+            <button type="submit" class="btn primary" id="offSaveBtn" data-i18n="fSave">저장</button>
+            <button type="button" class="btn" id="offResetBtn" data-i18n="fReset">초기화</button>
+          </div>
+        </form>
+        <div id="officialAdminList" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <div class="admin-panel">
+      <h2 data-i18n="allTitle">전체 단축 링크</h2>
+      <div class="card">
+        <div class="admin-row" style="margin-top:0;margin-bottom:10px">
+          <input type="text" id="linkSearch" placeholder="코드·도메인·이메일 검색" style="flex:1 1 220px;background:rgba(6,10,19,.6);border:1px solid var(--border-strong);border-radius:10px;color:var(--text);font:inherit;font-size:14px;padding:9px 11px;outline:none" autocomplete="off">
+          <span class="muted small" id="linkCount"></span>
+        </div>
+        <div class="table-head">
+          <div data-i18n="thCode">코드</div><div data-i18n="thTarget">대상 도메인</div><div data-i18n="thOwner">소유자</div><div style="text-align:right" data-i18n="thClicks">클릭</div><div data-i18n="thCreated">생성</div><div style="text-align:right" data-i18n="thActions">작업</div>
+        </div>
+        <div id="allLinksList"></div>
+      </div>
+    </div>
+
+    <div class="admin-panel">
+      <h2 data-i18n="blockTitle">차단 도메인 목록</h2>
+      <div class="card">
+        <form id="blockForm" class="admin-row" style="margin-top:0" novalidate>
+          <input type="text" id="blockDomain" placeholder="example.com" style="flex:1 1 180px;background:rgba(6,10,19,.6);border:1px solid var(--border-strong);border-radius:10px;color:var(--text);font:inherit;font-size:14px;padding:9px 11px;outline:none" autocomplete="off">
+          <input type="text" id="blockReason" placeholder="사유 (선택)" style="flex:2 1 220px;background:rgba(6,10,19,.6);border:1px solid var(--border-strong);border-radius:10px;color:var(--text);font:inherit;font-size:14px;padding:9px 11px;outline:none" autocomplete="off">
+          <button type="submit" class="btn primary" data-i18n="blockAdd">도메인 차단</button>
+        </form>
+        <div id="blockList" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <div class="admin-panel">
+      <h2 data-i18n="toolsTitle">도구</h2>
+      <div class="card">
+        <div class="admin-row" style="margin-top:0">
+          <button type="button" class="btn" id="seedBtn" data-i18n="seedBtn">공식 링크 시드 다시 적용</button>
+          <span class="muted small" data-i18n="seedHint">OFFICIAL_SEED의 20개 공식 단축 링크를 다시 반영합니다. 기존 클릭 수는 유지됩니다.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/admin.js"></script>
+</body>
+</html>

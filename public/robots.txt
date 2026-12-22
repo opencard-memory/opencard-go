@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /qr/
+Disallow: /oauth/
+
+Sitemap: https://go.opencard.uk/sitemap.xml

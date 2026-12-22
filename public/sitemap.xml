@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://go.opencard.uk/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://go.opencard.uk/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://go.opencard.uk/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://go.opencard.uk/"/>
+  </url>
+  <url>
+    <loc>https://go.opencard.uk/terms</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://go.opencard.uk/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://go.opencard.uk/terms?lang=en"/>
+  </url>
+  <url>
+    <loc>https://go.opencard.uk/privacy</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://go.opencard.uk/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://go.opencard.uk/privacy?lang=en"/>
+  </url>
+</urlset>

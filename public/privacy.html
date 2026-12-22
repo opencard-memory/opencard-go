@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>개인정보처리방침 · OpenCard Go</title>
+<meta name="description" content="OpenCard Go(go.opencard.uk) 개인정보처리방침 — 수집 항목, 이용 목적, 보관·파기, 제3자 처리(Cloudflare·OpenCard One), 저장소 사용 안내 (KO/EN).">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://go.opencard.uk/privacy">
+<link rel="alternate" hreflang="ko" href="https://go.opencard.uk/privacy">
+<link rel="alternate" hreflang="en" href="https://go.opencard.uk/privacy?lang=en">
+<meta property="og:title" content="개인정보처리방침 · OpenCard Go">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://go.opencard.uk/privacy">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body data-title-ko="개인정보처리방침 · OpenCard Go" data-title-en="Privacy Policy · OpenCard Go">
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/" aria-label="OpenCard Go">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.63"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.55-1.55"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>OpenCard Go</strong>
+        <span class="brand-sub" data-lang-label="brandSub">짧은 링크 서비스</span>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a class="topnav-link" href="https://www.opencard.uk" target="_blank" rel="noopener" data-lang-label="navHome">OpenCard 홈</a>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<div class="legal-wrap">
+  <a class="legal-back" href="/" data-lang-label="back">← OpenCard Go로 돌아가기</a>
+
+  <div data-lang-block="ko">
+    <div class="legal-box">
+      <h1>개인정보처리방침</h1>
+      <p class="legal-meta">시행일: 2026년 12월 22일 · 서비스: OpenCard Go (go.opencard.uk)</p>
+
+      <h2>1. 처리하는 정보</h2>
+      <p>OpenCard Go는 서비스 제공에 필요한 최소한의 정보만 처리합니다.</p>
+      <ul>
+        <li><b>단축 링크 정보</b>: 이용자가 입력한 원본 URL, 단축 코드·커스텀 슬러그, 만료 기간, 리다이렉트 방식(301/302), 생성 시각</li>
+        <li><b>이용 통계</b>: 리다이렉트(클릭) 횟수, 최근 접속 시각 — 개인 식별 목적이 아닌 링크별 집계 통계입니다.</li>
+        <li><b>OpenCard One 로그인 시</b>: 계정 식별자(sub), 이메일 주소, 이름, 프로필 사진 URL. 이 정보는 OpenCard One(<a href="https://account.opencard.uk/">account.opencard.uk</a>) OAuth 2.0 인증을 통해 제공받으며, 내 단축 링크 목록 표시와 소유권 확인에만 사용합니다.</li>
+        <li><b>브라우저 저장소</b>: 비로그인 이용자의 링크 관리 토큰(로컬 저장소), 언어 설정, 로그인 세션 토큰(탭을 닫으면 사라지는 sessionStorage).</li>
+        <li><b>기술적 정보</b>: 남용 방지를 위한 요청 빈도 제한에 IP 주소를 서버 메모리에서 일시적으로만 사용하며, 데이터베이스에 저장하지 않습니다.</li>
+      </ul>
+
+      <h2>2. 이용 목적</h2>
+      <ul>
+        <li>URL 단축, 리다이렉트 및 만료 처리</li>
+        <li>클릭 수·최근 접속 시각 등 링크별 통계 제공</li>
+        <li>OpenCard One 계정과 단축 링크의 소유권 연결 및 목록·삭제 관리</li>
+        <li>피싱·악성 링크 차단과 서비스 남용 방지</li>
+      </ul>
+      <p>광고·마케팅 목적의 프로파일링이나 제3자 판매를 하지 않습니다.</p>
+
+      <h2>3. 보관 기간 및 파기</h2>
+      <ul>
+        <li>단축 링크 정보와 클릭 통계는 이용자가 삭제하거나 링크가 만료·정리될 때까지 보관됩니다.</li>
+        <li>만료된 링크는 연결이 중단(HTTP 410)되고 정리 과정에서 삭제될 수 있습니다.</li>
+        <li>비로그인 관리 토큰은 원본을 저장하지 않고 SHA-256 해시로만 보관합니다.</li>
+        <li>삭제 요청 또는 목적 달성 시 지체 없이 파기하며, 삭제된 정보는 복구할 수 없습니다.</li>
+      </ul>
+
+      <h2>4. 제3자 서비스 및 처리 위탁</h2>
+      <ul>
+        <li><b>Cloudflare</b>: 서비스는 Cloudflare Workers와 Workers KV 위에서 동작하며, 데이터는 Cloudflare의 글로벌 인프라에 저장됩니다.</li>
+        <li><b>OpenCard One</b>(account.opencard.uk): 로그인한 경우에 한해 계정 인증과 프로필 정보 조회에 사용합니다.</li>
+        <li><b>외부 웹사이트</b>: 단축 링크를 열면 해당 외부 사이트로 이동하며, 이후의 개인정보 처리는 그 사이트의 방침을 따릅니다. OpenCard Go는 이동 대상 사이트에 이용자 정보를 전달하지 않습니다.</li>
+      </ul>
+
+      <h2>5. 쿠키 및 브라우저 저장소</h2>
+      <p>OpenCard Go는 광고·추적 쿠키를 사용하지 않습니다. 언어 설정과 비로그인 링크 목록은 브라우저 로컬 저장소(localStorage)에, OpenCard One 로그인 세션은 탭 단위 저장소(sessionStorage)에 보관됩니다. 브라우저 저장소는 언제든지 브라우저 설정에서 삭제할 수 있으며, 삭제 시 비로그인 링크의 관리 토큰도 함께 사라집니다.</p>
+
+      <h2>6. 이용자의 권리</h2>
+      <ul>
+        <li>내 단축 링크 목록에서 언제든지 링크를 확인·삭제할 수 있습니다.</li>
+        <li>OpenCard One 로그아웃으로 세션을 종료할 수 있습니다.</li>
+        <li>계정과 연결된 정보의 열람·정정·삭제를 <a href="mailto:cloud@opencard.uk">cloud@opencard.uk</a>로 요청할 수 있습니다. 본인 확인 후 지체 없이 처리합니다.</li>
+      </ul>
+
+      <h2>7. 안전성 확보 조치</h2>
+      <p>전 구간 HTTPS 통신, 관리자 토큰 기반 접근 제어, 비밀번호·시크릿의 저장소 배제, 피싱·악성 도메인 차단 검증을 적용합니다.</p>
+
+      <h2>8. 아동·청소년 및 법정대리인</h2>
+      <p>미성년자도 서비스를 이용할 수 있습니다. 법정대리인이 미성년자의 정보 열람·삭제를 요청하는 경우 본인 확인 후 처리합니다.</p>
+
+      <h2>9. 방침의 변경 및 문의</h2>
+      <p>본 방침이 변경되는 경우 서비스 화면에 게시하며, 중요한 변경은 시행일 이전에 안내합니다. 개인정보 관련 문의는 <a href="mailto:cloud@opencard.uk">cloud@opencard.uk</a>로 연락해 주시기 바랍니다.</p>
+    </div>
+  </div>
+
+  <div data-lang-block="en" class="hidden">
+    <div class="legal-box">
+      <h1>Privacy Policy</h1>
+      <p class="legal-meta">Effective: December 22, 2026 · Service: OpenCard Go (go.opencard.uk)</p>
+
+      <h2>1. Information we process</h2>
+      <p>OpenCard Go processes only the minimum information needed to run the Service.</p>
+      <ul>
+        <li><b>Short link data</b>: the original URL you enter, the short code or custom slug, expiry, redirect type (301/302) and creation time.</li>
+        <li><b>Usage statistics</b>: redirect (click) count and last-access time — aggregate per-link statistics, not used to identify individuals.</li>
+        <li><b>When signed in with OpenCard One</b>: account identifier (sub), email address, name and profile picture URL. This is provided through OpenCard One (<a href="https://account.opencard.uk/">account.opencard.uk</a>) OAuth 2.0 and used only to show your links and confirm ownership.</li>
+        <li><b>Browser storage</b>: the manage token for links created without signing in (localStorage), language preference, and the sign-in session token (sessionStorage, cleared when the tab closes).</li>
+        <li><b>Technical data</b>: the IP address is used only transiently in server memory for per-IP rate limiting and is not stored in our database.</li>
+      </ul>
+
+      <h2>2. How we use it</h2>
+      <ul>
+        <li>Shortening URLs, handling redirects and expiry</li>
+        <li>Providing per-link click counts and last-access statistics</li>
+        <li>Linking short links to your OpenCard One account for listing and deletion</li>
+        <li>Blocking phishing/malicious links and preventing abuse</li>
+      </ul>
+      <p>We do not run advertising or marketing profiling, and we never sell your information.</p>
+
+      <h2>3. Retention and deletion</h2>
+      <ul>
+        <li>Short link data and click statistics are kept until you delete them or the link expires and is cleaned up.</li>
+        <li>Expired links stop redirecting (HTTP 410) and may be deleted during cleanup.</li>
+        <li>Anonymous manage tokens are stored only as SHA-256 hashes, never in plain text.</li>
+        <li>We delete data promptly upon request or when no longer needed. Deleted data cannot be recovered.</li>
+      </ul>
+
+      <h2>4. Third-party services</h2>
+      <ul>
+        <li><b>Cloudflare</b>: the Service runs on Cloudflare Workers and Workers KV, so data is stored on Cloudflare's global infrastructure.</li>
+        <li><b>OpenCard One</b> (account.opencard.uk): used only when you sign in, for authentication and profile retrieval.</li>
+        <li><b>External websites</b>: opening a short link navigates to a third-party site, whose own privacy policy then applies. OpenCard Go does not pass your information to the destination site.</li>
+      </ul>
+
+      <h2>5. Cookies and browser storage</h2>
+      <p>OpenCard Go uses no advertising or tracking cookies. Language preferences and anonymous link entries live in localStorage; your OpenCard One sign-in session lives in sessionStorage for the tab. You can clear browser storage at any time from your browser settings — note that clearing it also removes the manage tokens for anonymous links.</p>
+
+      <h2>6. Your rights</h2>
+      <ul>
+        <li>You can view and delete any link you created under My links.</li>
+        <li>You can end your session by signing out of OpenCard One.</li>
+        <li>You can request access, correction or deletion of your account-linked data at <a href="mailto:cloud@opencard.uk">cloud@opencard.uk</a>. We process verified requests promptly.</li>
+      </ul>
+
+      <h2>7. Security measures</h2>
+      <p>We use HTTPS everywhere, token-based admin access control, keep secrets out of source code, and validate links against phishing and malicious domains.</p>
+
+      <h2>8. Children and legal guardians</h2>
+      <p>Minors may use the Service. A legal guardian may request access to or deletion of a minor's information; we handle such requests after verifying the relationship.</p>
+
+      <h2>9. Changes and contact</h2>
+      <p>We will post changes to this policy on the Service and announce material changes before they take effect. Privacy questions can be sent to <a href="mailto:cloud@opencard.uk">cloud@opencard.uk</a>.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap footer-inner">
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://www.opencard.uk" target="_blank" rel="noopener">www.opencard.uk</a>
+      <a href="https://account.opencard.uk" target="_blank" rel="noopener">OpenCard One</a>
+      <a href="/terms">이용약관 · Terms</a>
+      <a href="/privacy">개인정보처리방침 · Privacy</a>
+      <a href="mailto:cloud@opencard.uk">cloud@opencard.uk</a>
+    </nav>
+    <span class="footer-copy">© 2026 OpenCard · go.opencard.uk</span>
+  </div>
+</footer>
+<script src="/legal.js"></script>
+</body>
+</html>

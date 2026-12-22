@@ -1,0 +1,11 @@
+{
+  "name": "opencard-go",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpenCard Short URL (go.opencard.uk) — Cloudflare Workers + KV URL shortener",
+  "license": "MIT",
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "deploy": "python3 scripts/deploy.py"
+  }
+}

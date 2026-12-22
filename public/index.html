@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenCard Go — 긴 주소를 한 줄로, go.opencard.uk</title>
+<meta name="description" content="OpenCard 공식 단축 URL 서비스. 긴 주소를 go.opencard.uk/코드로 줄이고, 클릭 수 통계와 QR 코드까지 무료로 만들고 관리하세요.">
+<meta name="keywords" content="OpenCard Go, go.opencard.uk, URL 단축, 짧은 링크, 단축 URL, QR 코드, OpenCard">
+<meta name="theme-color" content="#060a13">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://go.opencard.uk/">
+<link rel="alternate" hreflang="ko" href="https://go.opencard.uk/">
+<link rel="alternate" hreflang="en" href="https://go.opencard.uk/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://go.opencard.uk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenCard Go">
+<meta property="og:title" content="OpenCard Go — 긴 주소를 한 줄로, go.opencard.uk">
+<meta property="og:description" content="긴 URL을 go.opencard.uk/코드로 줄이고 클릭 통계·QR 코드를 한 번에. OpenCard 공식 단축 URL 서비스.">
+<meta property="og:url" content="https://go.opencard.uk/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="OpenCard Go — go.opencard.uk">
+<meta name="twitter:description" content="OpenCard 공식 단축 URL 서비스 — 짧은 링크, QR 코드, 클릭 통계">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "OpenCard Go",
+  "alternateName": "오픈카드 고",
+  "url": "https://go.opencard.uk/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "inLanguage": ["ko", "en"],
+  "description": "OpenCard 공식 URL 단축 서비스 — 짧은 링크, 커스텀 슬러그, 만료 기간, QR 코드, 클릭 통계와 OpenCard One 로그인 관리",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "publisher": { "@type": "Organization", "name": "OpenCard", "url": "https://www.opencard.uk/" }
+}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/" aria-label="OpenCard Go">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.63"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.55-1.55"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>OpenCard Go</strong>
+        <span class="brand-sub" data-i18n="brandSub">짧은 링크 서비스</span>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a class="topnav-link opt" href="https://www.opencard.uk" target="_blank" rel="noopener" data-i18n="navHome">OpenCard 홈</a>
+      <a class="topnav-link opt" href="https://status.opencard.uk" target="_blank" rel="noopener" data-i18n="navStatus">상태</a>
+      <div class="auth-area">
+        <button type="button" class="btn sm onone hidden" id="loginBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-i18n="loginOne">OpenCard One로 로그인</span>
+        </button>
+        <span class="account-chip hidden" id="accountChip">
+          <img id="accountAvatar" alt="" class="hidden">
+          <span class="account-avatar" id="accountInitial">O</span>
+          <span class="acc-email" id="accountEmail"></span>
+        </span>
+        <button type="button" class="mini-btn hidden" id="logoutBtn" data-i18n="logout">로그아웃</button>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="card hero" aria-labelledby="heroTitle">
+    <div class="hero-main">
+      <span class="hero-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.63"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.55-1.55"/></svg>
+      </span>
+      <div class="hero-copy">
+        <h1 id="heroTitle"><span data-i18n="heroTitleA">긴 주소를 </span><span class="accent" data-i18n="heroTitleB">짧은 한 줄로</span></h1>
+        <p class="hero-sub" data-i18n="heroSub">OpenCard Go는 OpenCard의 공식 단축 URL 서비스예요. 긴 주소를 go.opencard.uk/코드로 줄이고, 클릭 수와 QR 코드까지 한 번에 챙겨요.</p>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-label" data-i18n="statLinks">만들어진 링크</span><strong id="statLinks">—</strong></div>
+      <div class="stat"><span class="stat-label" data-i18n="statClicks">누적 리다이렉트</span><strong id="statClicks">—</strong></div>
+      <div class="stat"><span class="stat-label" data-i18n="statOfficial">공식 단축 링크</span><strong id="statOfficial">—</strong></div>
+      <div class="stat"><span class="stat-label" data-i18n="statActive">활성 링크</span><strong id="statActive">—</strong></div>
+    </div>
+  </section>
+
+  <section class="section" id="shortenSection">
+    <div class="card shorten-card">
+      <form class="shorten-form" id="shortenForm" novalidate>
+        <div class="field-label">
+          <label for="urlInput" data-i18n="urlLabel">긴 주소 (URL)</label>
+        </div>
+        <div class="url-row">
+          <div class="url-input-wrap">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.63"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.55-1.55"/></svg>
+            <input type="url" id="urlInput" name="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://example.com/very/long/path?ref=opencard" aria-label="URL">
+          </div>
+          <button type="submit" class="btn primary shorten-submit" id="shortenBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span data-i18n="shortenBtn">짧게 만들기</span>
+          </button>
+        </div>
+        <div class="opts-grid">
+          <div class="field slug-field">
+            <label for="slugInput" data-i18n="slugLabel">커스텀 슬러그 (선택)</label>
+            <div class="slug-wrap">
+              <span class="prefix">go.opencard.uk/</span>
+              <input type="text" id="slugInput" name="slug" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="my-link">
+            </div>
+          </div>
+          <div class="field">
+            <label for="expirySelect" data-i18n="expiryLabel">만료 기간</label>
+            <select id="expirySelect" name="expiresIn">
+              <option value="none" data-i18n="expNone">만료 없음</option>
+              <option value="1d" data-i18n="exp1d">1일</option>
+              <option value="7d" data-i18n="exp7d">7일</option>
+              <option value="30d" data-i18n="exp30d">30일</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="typeSelect" data-i18n="typeLabel">리다이렉트</label>
+            <select id="typeSelect" name="redirectType">
+              <option value="302" data-i18n="type302">302 · 임시 이동 (통계 권장)</option>
+              <option value="301" data-i18n="type301">301 · 영구 이동</option>
+            </select>
+          </div>
+        </div>
+        <p class="hint-line" data-i18n="formHint">http://, https:// 주소만 단축할 수 있어요. 피싱·악성 의심 도메인, 내부 네트워크 주소, go.opencard.uk로 돌아오는 주소는 차단돼요.</p>
+        <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="card result-card hidden" id="resultCard" aria-live="polite">
+        <div class="result-grid">
+          <div class="result-main">
+            <span class="result-badge" data-i18n="resultReady">단축 링크가 만들어졌어요</span>
+            <div class="short-link-row">
+              <span class="short-url" id="resultShort"></span>
+              <button type="button" class="mini-btn" id="copyShortBtn" data-i18n="resultCopy">복사</button>
+              <a class="mini-btn" id="resultOpenBtn" target="_blank" rel="noopener" data-i18n="resultOpen">열기</a>
+            </div>
+            <div class="result-target"><b data-i18n="targetLabel">연결된 주소</b>: <span id="resultTarget"></span></div>
+            <div class="result-meta">
+              <span class="chip" id="resultTypeChip"></span>
+              <span class="chip" id="resultExpiryChip"></span>
+              <span class="chip" id="resultCreatedChip"></span>
+            </div>
+            <div class="result-stats">
+              <div class="result-stat"><span data-i18n="resultClicks">클릭 수</span><strong id="resultClicks">0</strong></div>
+              <div class="result-stat"><span data-i18n="resultLast">최근 접속</span><strong id="resultLast">—</strong></div>
+            </div>
+            <div class="result-actions">
+              <a class="btn sm" id="qrDownloadBtn" download data-i18n="resultQr">QR 코드 SVG 다운로드</a>
+              <button type="button" class="btn sm" id="resultDeleteBtn" data-i18n="resultDelete">삭제</button>
+            </div>
+            <p class="result-anon-note" id="resultNote"></p>
+          </div>
+          <div class="qr-col">
+            <div class="qr-box"><img id="resultQr" alt="QR code" width="150" height="150"></div>
+            <div class="qr-caption" data-i18n="qrCaption">스캔하면 열려요</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="featuresSection" aria-labelledby="featuresTitle">
+    <div class="section-head"><h2 id="featuresTitle" data-i18n="featuresTitle">왜 OpenCard Go?</h2></div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feature-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.63"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.55-1.55"/></svg></span>
+        <h3 data-i18n="feat1t">짧고 기억하기 쉬운 주소</h3>
+        <p data-i18n="feat1d">긴 URL을 go.opencard.uk/코드로 줄여요. 커스텀 슬러그로 브랜드·이벤트 주소도 만들 수 있어요.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM17 14h1M14 19h1"/></svg></span>
+        <h3 data-i18n="feat2t">외부 의존 없는 QR 코드</h3>
+        <p data-i18n="feat2d">모든 단축 링크의 QR 코드를 서버에서 SVG로 바로 만들어 다운로드할 수 있어요.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span>
+        <h3 data-i18n="feat3t">클릭 수·최근 접속 통계</h3>
+        <p data-i18n="feat3d">리다이렉트 횟수와 최근 접속 시각을 기록하고, OpenCard One으로 로그인해 내 링크를 관리해요.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <h3 data-i18n="feat4t">피싱·악성 링크 차단</h3>
+        <p data-i18n="feat4d">http/https만 허용하고 내부 주소·자기 자신 루프·퓨니코드·브랜드 사칭 도메인을 검증 단계에서 걸러요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="officialSection" aria-labelledby="officialTitle">
+    <div class="section-head">
+      <h2 id="officialTitle" data-i18n="officialTitle">공식 단축 링크</h2>
+      <span class="sub" data-i18n="officialSub">OpenCard 서비스를 한 번에 여는 공식 주소예요.</span>
+    </div>
+    <div class="official-grid" id="officialList">
+      <div class="card empty-line" style="grid-column:1/-1" data-i18n="officialLoading">불러오는 중…</div>
+    </div>
+  </section>
+
+  <section class="section" id="mySection" aria-labelledby="myTitle">
+    <div class="section-head">
+      <h2 id="myTitle" data-i18n="myTitle">내 단축 링크</h2>
+      <span class="sub" id="mySub" data-i18n="mySubAnon">이 브라우저에서 만든 링크예요. OpenCard One으로 로그인하면 계정에 저장돼 어디서든 관리할 수 있어요.</span>
+    </div>
+    <div class="card mylinks-card">
+      <div class="mylinks-head">
+        <span class="who" id="myWho"></span>
+        <span class="spacer"></span>
+        <button type="button" class="btn sm onone" id="myLoginBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-i18n="myLoginHint">OpenCard One으로 로그인</span>
+        </button>
+        <button type="button" class="btn sm" id="myRefreshBtn">
+          <span data-i18n="refresh">새로고침</span>
+        </button>
+      </div>
+      <div id="myLinksList">
+        <div class="empty-line" data-i18n="myLoading">불러오는 중…</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://www.opencard.uk" target="_blank" rel="noopener">www.opencard.uk</a>
+      <a href="https://account.opencard.uk" target="_blank" rel="noopener">OpenCard One</a>
+      <a href="https://cloud.opencard.uk" target="_blank" rel="noopener">OpenCard Cloud</a>
+      <a href="https://status.opencard.uk" target="_blank" rel="noopener">Status</a>
+      <a href="https://support.opencard.uk" target="_blank" rel="noopener">Support</a>
+      <a href="https://developers.opencard.uk" target="_blank" rel="noopener">Developers</a>
+      <a href="/terms" data-i18n="footerTerms">이용약관</a>
+      <a href="/privacy" data-i18n="footerPrivacy">개인정보처리방침</a>
+      <a href="mailto:cloud@opencard.uk">cloud@opencard.uk</a>
+    </nav>
+    <span class="footer-copy">© 2026 OpenCard · go.opencard.uk</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js"></script>
+</body>
+</html>
