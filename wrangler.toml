@@ -13,7 +13,9 @@ id = "6d6c71a7383645c18aef24a95bce289f"
 pattern = "go.opencard.uk/*"
 
 # Secrets / vars (set by scripts/deploy.py, never committed):
-#   GO_ADMIN_TOKEN  — admin console / admin API bearer token (vault: GO_ADMIN_TOKEN)
-#   ONE_ISSUER      — OpenCard One issuer (https://account.opencard.uk)
-#   ONE_CLIENT_ID   — OpenCard One OAuth client (opencard-go, public PKCE client)
-#   SITE_URL        — https://go.opencard.uk
+#   GO_ADMIN_TOKEN            — admin console / admin API bearer token (vault: GO_ADMIN_TOKEN)
+#   ONE_ISSUER                — OpenCard One issuer (https://account.opencard.uk)
+#   ONE_CLIENT_ID             — OpenCard One OAuth client (opencard-go, public PKCE client)
+#   SITE_URL                  — https://go.opencard.uk
+#   UPSTASH_REDIS_REST_URL    — Upstash Redis REST URL (opencard-edge: click counters, rate limits)
+#   UPSTASH_REDIS_REST_TOKEN  — Upstash Redis REST token (opencard-edge)

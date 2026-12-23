@@ -4,9 +4,13 @@
 Required environment variables (kept in the vault, never in the repo):
   CLOUDFLARE_STATUS_TOKEN   Cloudflare API token (Workers Scripts/KV Edit + opencard.uk DNS/Workers Routes Edit)
   GO_ADMIN_TOKEN            Admin API token (issued by `vault`)
+  UPSTASH_REDIS_REST_URL    Upstash Redis REST URL (opencard-edge, vault)
+  UPSTASH_REDIS_REST_TOKEN  Upstash Redis REST token (opencard-edge, vault)
 
 Usage:
-  CLOUDFLARE_STATUS_TOKEN="$CLOUDFLARE_STATUS_TOKEN" GO_ADMIN_TOKEN="$GO_ADMIN_TOKEN" python3 scripts/deploy.py
+  CLOUDFLARE_STATUS_TOKEN="$CLOUDFLARE_STATUS_TOKEN" GO_ADMIN_TOKEN="$GO_ADMIN_TOKEN" \
+  UPSTASH_REDIS_REST_URL="$UPSTASH_REDIS_REST_URL" UPSTASH_REDIS_REST_TOKEN="$UPSTASH_REDIS_REST_TOKEN" \
+  python3 scripts/deploy.py
 """
 import json
 import os
@@ -34,6 +38,8 @@ ADMIN_TOKEN = os.environ.get("GO_ADMIN_TOKEN", "")
 ONE_ISSUER = os.environ.get("ONE_ISSUER", "https://account.opencard.uk")
 ONE_CLIENT_ID = os.environ.get("ONE_CLIENT_ID", "opencard-go")
 SITE_URL = "https://" + HOSTNAME
+UPSTASH_URL = os.environ.get("UPSTASH_REDIS_REST_URL", "")
+UPSTASH_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "")
 
 OFFICIAL_SEED = [
     {"code": "cloud", "url": "https://cloud.opencard.uk", "title": "OpenCard Cloud", "titleEn": "OpenCard Cloud", "description": "무료 Alpine 컨테이너 클라우드 콘솔", "descriptionEn": "Free Alpine container cloud console"},
@@ -128,6 +134,8 @@ def upload_worker(kv_id):
             {"type": "plain_text", "name": "SITE_URL", "text": SITE_URL},
             {"type": "plain_text", "name": "ONE_ISSUER", "text": ONE_ISSUER},
             {"type": "plain_text", "name": "ONE_CLIENT_ID", "text": ONE_CLIENT_ID},
+            {"type": "secret_text", "name": "UPSTASH_REDIS_REST_URL", "text": UPSTASH_URL},
+            {"type": "secret_text", "name": "UPSTASH_REDIS_REST_TOKEN", "text": UPSTASH_TOKEN},
         ],
     }
     body, ctype = multipart([
@@ -239,8 +247,8 @@ def seed_official(kv_id):
 
 
 def main():
-    if not TOKEN or not ADMIN_TOKEN:
-        raise SystemExit("missing env: CLOUDFLARE_STATUS_TOKEN / GO_ADMIN_TOKEN")
+    if not TOKEN or not ADMIN_TOKEN or not UPSTASH_URL or not UPSTASH_TOKEN:
+        raise SystemExit("missing env: CLOUDFLARE_STATUS_TOKEN / GO_ADMIN_TOKEN / UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN")
     kv_id = ensure_kv()
     print("kv namespace:", kv_id)
     upload_worker(kv_id)

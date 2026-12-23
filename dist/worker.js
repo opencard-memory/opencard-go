@@ -547,6 +547,151 @@ function validCodeShape(code) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Upstash Redis (REST) — click counters + rate limits                 */
+/* ------------------------------------------------------------------ */
+
+const REDIS_TIMEOUT_MS = 2500;
+const CLICK_FLUSH_EVERY = 100; // fold pending Redis clicks into KV every N clicks (durability)
+
+function redisConfigured(env) {
+  return !!(env && env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN);
+}
+
+// Pipelined POST to `<url>/pipeline`. Returns an array of results, or null on any failure
+// (not configured, network/timeout, HTTP error, Upstash quota, Redis command error) so the
+// caller can fall back to Workers KV.
+async function redisPipeline(env, commands) {
+  if (!redisConfigured(env)) return null;
+  const base = String(env.UPSTASH_REDIS_REST_URL).replace(/\/+$/, "");
+  try {
+    const res = await fetch(base + "/pipeline", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + env.UPSTASH_REDIS_REST_TOKEN,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(commands.map((c) => c.map(String))),
+      signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length !== commands.length) return null;
+    const out = [];
+    for (const item of data) {
+      if (!item || typeof item !== "object" || Object.prototype.hasOwnProperty.call(item, "error")) return null;
+      out.push(item.result === undefined ? null : item.result);
+    }
+    return out;
+  } catch (e) {
+    return null;
+  }
+}
+
+function clicksKey(code) {
+  return "oc:go:clicks:" + code;
+}
+function lastClickKey(code) {
+  return "oc:go:lastclick:" + code;
+}
+
+// Atomic INCR click counter + last-access time in Upstash. Returns the new pending delta,
+// or null when Upstash is unavailable.
+async function recordClickRedis(env, code) {
+  const r = await redisPipeline(env, [
+    ["INCR", clicksKey(code)],
+    ["SET", lastClickKey(code), String(Date.now())],
+  ]);
+  if (!r) return null;
+  const n = parseInt(r[0], 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+// Reads pending click deltas + last-click times for a set of codes.
+async function getLiveClicks(env, codes) {
+  if (!redisConfigured(env)) return null;
+  const uniq = Array.from(new Set((codes || []).filter(Boolean)));
+  if (!uniq.length) return { clicks: new Map(), last: new Map() };
+  const r = await redisPipeline(env, [
+    ["MGET", ...uniq.map(clicksKey)],
+    ["MGET", ...uniq.map(lastClickKey)],
+  ]);
+  if (!r) return null;
+  const cvals = Array.isArray(r[0]) ? r[0] : [];
+  const lvals = Array.isArray(r[1]) ? r[1] : [];
+  const clicks = new Map();
+  const last = new Map();
+  uniq.forEach((code, i) => {
+    const d = parseInt(cvals[i], 10);
+    if (Number.isFinite(d) && d > 0) clicks.set(code, d);
+    const l = Number(lvals[i]);
+    if (Number.isFinite(l) && l > 0) last.set(code, l);
+  });
+  return { clicks, last };
+}
+
+// Adds pending Redis clicks onto link objects in place (base KV count + Redis delta).
+async function mergeLiveClicks(env, links) {
+  if (!Array.isArray(links) || !links.length) return links;
+  const live = await getLiveClicks(env, links.map((l) => l && l.code).filter(Boolean));
+  if (!live) return links;
+  for (const l of links) {
+    if (!l || !l.code) continue;
+    const d = live.clicks.get(l.code) || 0;
+    if (d) l.clicks = (Number(l.clicks) || 0) + d;
+    const lt = live.last.get(l.code) || 0;
+    if (lt > (Number(l.lastClickAt) || 0)) l.lastClickAt = lt;
+  }
+  return links;
+}
+
+// Folds pending Redis clicks into the link object and resets the delta (caller persists to KV).
+async function foldPendingClicks(env, link) {
+  if (!link || !link.code) return link;
+  const live = await getLiveClicks(env, [link.code]);
+  if (!live) return link;
+  const d = live.clicks.get(link.code) || 0;
+  const lt = live.last.get(link.code) || 0;
+  if (lt > (Number(link.lastClickAt) || 0)) link.lastClickAt = lt;
+  if (d > 0) {
+    link.clicks = (Number(link.clicks) || 0) + d;
+    await redisPipeline(env, [
+      ["DECRBY", clicksKey(link.code), String(d)],
+      ["DEL", lastClickKey(link.code)],
+    ]);
+  }
+  return link;
+}
+
+// Periodic durability flush: read fresh link, fold pending clicks, persist to KV.
+async function flushClicks(env, code) {
+  const fresh = await getLink(env, code);
+  if (!fresh) return;
+  const before = Number(fresh.clicks) || 0;
+  await foldPendingClicks(env, fresh);
+  if ((Number(fresh.clicks) || 0) !== before || fresh.lastClickAt) await putLink(env, fresh);
+}
+
+async function forgetClicks(env, code) {
+  if (!code || !redisConfigured(env)) return;
+  await redisPipeline(env, [
+    ["DEL", clicksKey(code)],
+    ["DEL", lastClickKey(code)],
+  ]);
+}
+
+/* Atomic fixed-window rate limit via INCR + EXPIRE NX. Returns { allowed, count } or null. */
+async function bumpRateLimit(env, key, limit, ttlSec) {
+  const r = await redisPipeline(env, [
+    ["INCR", key],
+    ["EXPIRE", key, String(ttlSec), "NX"],
+  ]);
+  if (!r) return null;
+  const n = parseInt(r[0], 10);
+  if (!Number.isFinite(n)) return null;
+  return { allowed: n <= limit, count: n };
+}
+
+/* ------------------------------------------------------------------ */
 /* KV storage                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -916,6 +1061,26 @@ function rateHit(ip, windowMs = 10 * 60 * 1000) {
 }
 
 const CREATE_RATE_MAX = 120;
+const SHORTEN_WINDOW_SEC = 600; // 10 minutes, same window as the in-memory fallback
+const ADMIN_FAIL_MAX = 30; // failed admin sign-in attempts per IP per 10 minutes
+const ADMIN_FAIL_WINDOW_SEC = 600;
+const adminFailBuckets = new Map(); // in-memory fallback when Upstash is unavailable
+
+// Returns true when the failed admin attempt is allowed (not over the limit).
+async function allowedAdminFail(env, ip) {
+  const rl = await bumpRateLimit(env, "oc:go:rl:admin:" + ip, ADMIN_FAIL_MAX, ADMIN_FAIL_WINDOW_SEC);
+  if (rl) return rl.allowed;
+  const now = Date.now();
+  const arr = (adminFailBuckets.get(ip) || []).filter((t) => t > now - ADMIN_FAIL_WINDOW_SEC * 1000);
+  arr.push(now);
+  adminFailBuckets.set(ip, arr);
+  if (adminFailBuckets.size > 4000) {
+    for (const [k, v] of adminFailBuckets) {
+      if (!v.some((t) => t > now - ADMIN_FAIL_WINDOW_SEC * 1000)) adminFailBuckets.delete(k);
+    }
+  }
+  return arr.length <= ADMIN_FAIL_MAX;
+}
 
 /* ------------------------------------------------------------------ */
 /* Shorten / links API                                                 */
@@ -927,8 +1092,19 @@ function readJson(request) {
 
 async function handleShorten(request, env, url) {
   const ip = clientIp(request);
-  if (rateCount(ip) >= CREATE_RATE_MAX) {
-    return apiError("rate_limited", "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.", "Too many requests. Please try again in a few minutes.", 429);
+  // Rate limit lives in Upstash Redis (atomic INCR + EXPIRE NX); fall back to the
+  // per-isolate in-memory window if Upstash is unavailable.
+  const rl = await bumpRateLimit(env, "oc:go:rl:shorten:" + ip, CREATE_RATE_MAX, SHORTEN_WINDOW_SEC);
+  let rateViaMemory = false;
+  if (rl) {
+    if (!rl.allowed) {
+      return apiError("rate_limited", "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.", "Too many requests. Please try again in a few minutes.", 429);
+    }
+  } else {
+    rateViaMemory = true;
+    if (rateCount(ip) >= CREATE_RATE_MAX) {
+      return apiError("rate_limited", "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.", "Too many requests. Please try again in a few minutes.", 429);
+    }
   }
   const body = await readJson(request);
   const blocked = await getBlocklist(env);
@@ -995,7 +1171,7 @@ async function handleShorten(request, env, url) {
   };
   await putLink(env, link);
   if (user) await addOwnerIndex(env, user.sub, code);
-  rateHit(ip);
+  if (rateViaMemory) rateHit(ip);
 
   const outLink = publicLinkWithSite(env, link, { canManage: true });
   return json({
@@ -1023,6 +1199,7 @@ async function handleListMine(request, env) {
   for (const l of links) {
     if (l && l.owner === user.sub) out.push(publicLinkWithSite(env, l, { canManage: true }));
   }
+  await mergeLiveClicks(env, out);
   out.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   return json({
     ok: true,
@@ -1041,7 +1218,9 @@ async function handleGetLink(request, env, url, code) {
     return apiError("invalid_token", "OpenCard One 로그인 세션이 만료됐어요. 다시 로그인해 주세요.", "Your OpenCard One session has expired. Please sign in again.", 401);
   }
   const canManage = admin || (perm && perm.ok) || false;
-  return json({ ok: true, link: publicLinkWithSite(env, link, { canManage }), canManage });
+  const out = publicLinkWithSite(env, link, { canManage });
+  await mergeLiveClicks(env, [out]);
+  return json({ ok: true, link: out, canManage });
 }
 
 async function handlePatchLink(request, env, url, code) {
@@ -1081,6 +1260,8 @@ async function handlePatchLink(request, env, url, code) {
     if (typeof body.description === "string") link.description = body.description.trim().slice(0, 200) || null;
     if (typeof body.descriptionEn === "string") link.descriptionEn = body.descriptionEn.trim().slice(0, 200) || null;
   }
+  // Fold pending Redis clicks into the persisted KV count before rewriting the link.
+  await foldPendingClicks(env, link);
   await putLink(env, link);
   return json({ ok: true, link: publicLinkWithSite(env, link, { canManage: true }) });
 }
@@ -1101,6 +1282,7 @@ async function handleDeleteLink(request, env, url, code) {
   }
   await deleteLink(env, code);
   if (link.owner) await removeOwnerIndex(env, link.owner, code);
+  await forgetClicks(env, code);
   return json({ ok: true, deleted: code });
 }
 
@@ -1129,7 +1311,9 @@ async function handleOfficialList(env) {
     if (l && l.official) out.push(publicLinkWithSite(env, l, { seedOrder: l.seedOrder || 0 }));
   }
   out.sort((a, b) => (Number.isFinite(a.seedOrder) ? a.seedOrder : 999) - (Number.isFinite(b.seedOrder) ? b.seedOrder : 999) || a.code.localeCompare(b.code));
-  return json({ ok: true, links: out.map(({ seedOrder, ...rest }) => rest) });
+  const clean = out.map(({ seedOrder, ...rest }) => rest);
+  await mergeLiveClicks(env, clean);
+  return json({ ok: true, links: clean });
 }
 
 async function handlePublicStats(env) {
@@ -1143,6 +1327,8 @@ async function handlePublicStats(env) {
     if (m.official) officialLinks++;
     if (!m.expiresAt || Number(m.expiresAt) > now) activeLinks++;
   }
+  const live = await getLiveClicks(env, keys.map((k) => k.name.slice(5)));
+  if (live) for (const d of live.clicks.values()) totalClicks += d;
   return json({ ok: true, stats: { totalLinks, totalClicks, officialLinks, activeLinks } });
 }
 
@@ -1216,6 +1402,11 @@ async function seedOfficial(env) {
 
 async function handleAdmin(request, env, url) {
   if (!isAdmin(request, env)) {
+    // Failed admin sign-in attempts are rate limited per IP (Upstash, in-memory fallback).
+    const allowed = await allowedAdminFail(env, clientIp(request));
+    if (!allowed) {
+      return apiError("rate_limited", "관리자 로그인 시도가 너무 많아요. 잠시 후 다시 시도해 주세요.", "Too many admin sign-in attempts. Please try again later.", 429);
+    }
     return apiError("unauthorized", "관리자 토큰이 필요해요.", "Admin token required.", 401);
   }
   const method = request.method.toUpperCase();
@@ -1266,6 +1457,8 @@ async function handleAdmin(request, env, url) {
       });
     }
     const links = Array.from(byCode.values());
+    // Add the live click deltas held in Upstash Redis on top of the KV base counts.
+    await mergeLiveClicks(env, links);
     let totalClicks = 0, officialLinksCount = 0, activeLinks = 0, expiredLinks = 0;
     for (const l of links) {
       totalClicks += l.clicks;
@@ -1353,6 +1546,7 @@ async function handleAdmin(request, env, url) {
     if (!link) return apiError("not_found", "단축 링크를 찾을 수 없어요.", "Short link not found.", 404);
     await deleteLink(env, code);
     if (link.owner) await removeOwnerIndex(env, link.owner, code);
+    await forgetClicks(env, code);
     if (link.official) {
       const idx = await getOfficialIndex(env);
       await putOfficialIndex(env, idx.filter((c) => c !== code));
@@ -1394,7 +1588,8 @@ async function handleAdmin(request, env, url) {
 /* Redirect & pages                                                    */
 /* ------------------------------------------------------------------ */
 
-async function recordClick(env, code) {
+/* Upstash unavailable: original KV click counter (read-modify-write). */
+async function recordClickKv(env, code) {
   const link = await getLink(env, code);
   if (!link) return;
   if (link.expiresAt && link.expiresAt <= Date.now()) return;
@@ -1403,12 +1598,29 @@ async function recordClick(env, code) {
   await putLink(env, link);
 }
 
+/* Click counting: atomic INCR in Upstash Redis (no KV write per click). Every
+ * CLICK_FLUSH_EVERY-th click the pending delta is folded into the KV base count; reads add the
+ * Redis delta on top. If Upstash is unavailable, fall back to the original KV counter. */
+async function recordClick(env, code, knownLink) {
+  const link = knownLink || (await getLink(env, code));
+  if (!link) return;
+  if (link.expiresAt && link.expiresAt <= Date.now()) return;
+  const n = await recordClickRedis(env, code);
+  if (n !== null) {
+    if (n > 0 && n % CLICK_FLUSH_EVERY === 0) {
+      try { await flushClicks(env, code); } catch (e) { /* best effort */ }
+    }
+    return;
+  }
+  await queueRecordClick(env, code);
+}
+
 /* Per-code write queue: serialises click read-modify-write inside one isolate
  * so quick bursts do not lose increments to concurrent KV writes. */
 const clickQueues = new Map();
 function queueRecordClick(env, code) {
   const prev = clickQueues.get(code) || Promise.resolve();
-  const next = prev.catch(() => {}).then(() => recordClick(env, code));
+  const next = prev.catch(() => {}).then(() => recordClickKv(env, code));
   clickQueues.set(code, next);
   next.catch(() => {}).then(() => {
     if (clickQueues.get(code) === next) clickQueues.delete(code);
@@ -1561,14 +1773,14 @@ async function handleFetch(request, env, ctx) {
       const link = await getLink(env, code);
       if (link) {
         if (link.expiresAt && link.expiresAt <= Date.now()) {
-          if (ctx && ctx.waitUntil) ctx.waitUntil(deleteLink(env, code).catch(() => {}));
+          if (ctx && ctx.waitUntil) ctx.waitUntil(Promise.all([deleteLink(env, code).catch(() => {}), forgetClicks(env, code).catch(() => {})]));
           return new Response(
             infoPage(410, "410 · 만료됨", "만료된 단축 링크예요", "This short link has expired",
               "이 링크는 만료 기간이 지나 더 이상 연결되지 않아요.", "This link has passed its expiry date and no longer redirects.", true),
             { status: 410, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": CSP, "Referrer-Policy": "no-referrer" } }
           );
         }
-        try { await queueRecordClick(env, code); } catch (e) { /* best effort */ }
+        try { await recordClick(env, code, link); } catch (e) { /* best effort */ }
         const status = link.redirectType === 301 ? 301 : 302;
         return new Response(null, {
           status,

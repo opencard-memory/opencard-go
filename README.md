@@ -84,10 +84,12 @@ python3 scripts/build.py        # -> dist/worker.js
 # 2) Cloudflare 배포 (KV 생성 → Worker 업로드 → 공식 링크 시드 → DNS/라우트)
 CLOUDFLARE_STATUS_TOKEN="$CLOUDFLARE_STATUS_TOKEN" \
 GO_ADMIN_TOKEN="$GO_ADMIN_TOKEN" \
+UPSTASH_REDIS_REST_URL="$UPSTASH_REDIS_REST_URL" \
+UPSTASH_REDIS_REST_TOKEN="$UPSTASH_REDIS_REST_TOKEN" \
 python3 scripts/deploy.py
 ```
 
-- 비밀 값은 저장소에 없습니다. 모두 `vault`(`CLOUDFLARE_STATUS_TOKEN`, `GO_ADMIN_TOKEN`)에 있으며 `scripts/deploy.py`가 Worker 비밀 바인딩(`secret_text`)으로 주입합니다.
+- 비밀 값은 저장소에 없습니다. 모두 `vault`(`CLOUDFLARE_STATUS_TOKEN`, `GO_ADMIN_TOKEN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`)에 있으며 `scripts/deploy.py`가 Worker 비밀 바인딩(`secret_text`)으로 주입합니다.
 - 배포 시 KV `official:index`와 공식 링크 20개를 시드하며, 기존 링크의 클릭 수는 유지합니다.
 
 ### Cloudflare 리소스
@@ -97,6 +99,14 @@ python3 scripts/deploy.py
 - Worker: `opencard-go`
 - KV namespace `opencard-go`: `6d6c71a7383645c18aef24a95bce289f`
 - Route: `go.opencard.uk/*` → `opencard-go` (DNS `AAAA go.opencard.uk 100::` proxied)
+- Upstash Redis `opencard-edge` (Tokyo `ap-northeast-1`, Free) — `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` 바인딩
+
+### Upstash Redis (`opencard-edge`) — 클릭 수 · Rate Limit
+
+- **클릭 수**: 리다이렉트마다 KV를 쓰지 않고 Upstash `oc:go:clicks:<code>`를 `INCR` + `oc:go:lastclick:<code>`를 `SET`합니다. 조회(`/api/link/:code`, `/api/official`, `/api/links`, `/api/stats`, `/api/admin/overview`)는 KV의 기본 `clicks`에 Redis 델타를 합산해 보여 줍니다.
+- **내구성**: 100클릭(`CLICK_FLUSH_EVERY`)마다(또는 링크 수정 시) 델타를 KV `link:<code>`의 기본 값으로 접어 넣고 델타를 비웁니다. 링크 삭제 시 Redis 키도 지웁니다.
+- **Rate Limit**: 단축 생성(IP당 10분 120회, `oc:go:rl:shorten:<ip>`)과 관리자 로그인 실패(IP당 10분 30회, `oc:go:rl:admin:<ip>`)를 `INCR` + `EXPIRE NX`(Upstash)로 검사합니다. 정상 관리자 토큰은 실패 카운터와 무관하게 통과합니다.
+- **폴백**: Upstash가 설정되지 않았거나 요청이 실패하면 기존 KV 클릭 카운터와 in-memory rate limit으로 자동 폴백합니다.
 
 ### 참고: KV 일관성
 
