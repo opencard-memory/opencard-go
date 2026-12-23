@@ -132,7 +132,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
   "font-src 'self' data: https://cdn.jsdelivr.net",
   "img-src 'self' data:",
-  "connect-src 'self' https://account.opencard.uk https://cloudflareinsights.com",
+  "connect-src 'self' https://koreabrawl.duckdns.org https://account.opencard.uk https://cloudflareinsights.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
